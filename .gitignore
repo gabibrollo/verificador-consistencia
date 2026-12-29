@@ -1,6 +1,7 @@
 .env
 .venv/
 __pycache__/
+.streamlit/secrets.toml
 *.tif
 *.html
 dados_brutos/

@@ -1,10 +1,10 @@
 """POC: Verificador de Consistência de Documentos.
 
 Claude analisa o texto e devolve JSON; este código só valida, imprime e desenha.
+O streamlit_app.py reaproveita a análise e a validação daqui.
 """
 
 import html
-import json
 import os
 import sys
 from pathlib import Path
@@ -64,7 +64,6 @@ PLANTADOS = [
 
 MODELO = "claude-opus-5-6"
 PASTA = Path(__file__).resolve().parent
-ARQ_JSON = PASTA / "resultado.json"
 ARQ_HTML = PASTA / "achados.html"
 ARQ_PNG = PASTA / "evidencias" / "achados.png"
 
@@ -111,20 +110,24 @@ FERRAMENTA = {
 }
 
 
-def analisar(cliente, texto):
+def analisar(cliente, texto, modelo=MODELO):
     """Envia o texto ao Claude e devolve (achados, modelo que respondeu)."""
-    # Este modelo não aceita tool_choice forçado: a instrução pede a ferramenta e
-    # strict garante o formato. Se ele recusar, "fallbacks" tenta outro modelo.
-    resposta = cliente.beta.messages.create(
-        model=MODELO,
-        max_tokens=16000,
-        betas=["server-side-fallback-2026-07-01"],
-        fallbacks="default",
-        output_config={"effort": "medium"},
-        system=INSTRUCOES,
-        tools=[FERRAMENTA],
-        messages=[{"role": "user", "content": f"<documento>\n{texto}</documento>"}],
-    )
+    # A instrução pede a ferramenta e strict garante o formato.
+    pedido = {
+        "model": modelo,
+        "max_tokens": 16000,
+        "output_config": {"effort": "medium"},
+        "system": INSTRUCOES,
+        "tools": [FERRAMENTA],
+        "messages": [{"role": "user", "content": f"<documento>\n{texto}\n</documento>"}],
+    }
+    if modelo == MODELO:
+        # Se o Opus recusar, a API tenta outro modelo. O Haiku não tem esse recurso.
+        resposta = cliente.beta.messages.create(
+            **pedido, betas=["server-side-fallback-2026-07-01"], fallbacks="default"
+        )
+    else:
+        resposta = cliente.messages.create(**pedido)
     if resposta.stop_reason != "tool_use":
         raise RuntimeError(f"Claude não devolveu os achados (stop_reason={resposta.stop_reason}).")
     achados = []
@@ -161,19 +164,6 @@ def avaliar(achados):
         ],
         "recall": len(encontrados) / len(PLANTADOS),
         "precisao": len(corretos) / len(achados) if achados else None,
-    }
-
-
-def montar_resultado(achados, modelo):
-    """Pacote que o streamlit_app.py exibe; "plantado" é o id no gabarito ou None."""
-    return {
-        "modelo": modelo,
-        "texto": TEXTO,
-        "plantados": [{c: p[c] for c in ("id", "tipo", "descricao")} for p in PLANTADOS],
-        "achados": [
-            {**a, "plantado": next((p["id"] for p in PLANTADOS if corresponde(a, p)), None)}
-            for a in achados
-        ],
     }
 
 
@@ -278,10 +268,6 @@ def main():
     av = avaliar(achados)
     imprimir(achados, av)
 
-    ARQ_JSON.write_text(
-        json.dumps(montar_resultado(achados, modelo), ensure_ascii=False, indent=2) + "\n",
-        encoding="utf-8",
-    )
     ARQ_HTML.write_text(gerar_html(achados, av, modelo), encoding="utf-8")
     print(f"\nHTML: {ARQ_HTML}")
     # Apaga o PNG anterior: se a exportação falhar, não sobra evidência velha.

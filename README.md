@@ -1,43 +1,58 @@
 # Verificador de consistência de documentos
 
-Prova de conceito que usa o Claude para encontrar, em um relatório, trechos **redundantes** (dizem a mesma coisa) e **conflitantes** (não podem ser verdadeiros ao mesmo tempo).
+Prova de conceito que usa o Claude para encontrar, em um texto, trechos **redundantes** (dizem a mesma coisa) e **conflitantes** (não podem ser verdadeiros ao mesmo tempo).
 
-![Achados do Claude no relatório fictício](evidencias/achados.png)
+## Como testar com o seu texto
+
+1. Abra o app e cole um texto, suba um arquivo (TXT, DOCX ou PDF com texto) ou clique em **Carregar exemplo**.
+2. Digite a senha de acesso, fornecida por quem administra o app. Sem ela, a análise não roda.
+3. Clique em **Analisar**. Filtre os achados e escolha um para ver os dois trechos destacados no texto.
+
+Não use textos confidenciais ou com dados pessoais: o conteúdo passa pelo servidor do app e é enviado à Anthropic.
 
 ## Como funciona
 
-A IA interpreta e o código mede:
+A IA julga e o código mede:
 
-1. `verificar.py` envia um relatório fictício ao Claude, que devolve os achados em JSON: tipo, dois trechos, explicação e severidade.
-2. O código compara os achados com 5 problemas plantados de propósito, que não são informados ao Claude, e calcula recall e precisão.
-3. O resultado é salvo em `resultado.json` e em um PNG, na pasta `evidencias/`.
-4. `streamlit_app.py` carrega o JSON e permite filtrar por tipo e severidade, reordenar e abrir cada achado com os dois trechos destacados no relatório. Não chama a API, não precisa de chave e não gera custo de IA.
+1. O app envia o texto ao Claude Haiku, que devolve os achados em JSON: tipo, dois trechos, explicação e severidade. A função é a mesma do script original, `verificar.py`.
+2. O código localiza e destaca os trechos no texto, e avisa quando não encontra algum.
+3. No exemplo, o código compara os achados com 5 problemas plantados de propósito, que não são informados ao Claude, e calcula recall e precisão.
 
-Na execução publicada, o Claude encontrou os 5 problemas plantados e não apontou nenhum falso (recall 5/5, precisão 5/5).
+## Evidência do script original
+
+O `verificar.py` roda no terminal com o Claude Opus e gera um HTML e um PNG. Na execução abaixo, ele encontrou os 5 problemas plantados e não apontou nenhum falso (recall 5/5, precisão 5/5). O app usa o Haiku, então o resultado dele pode ser diferente.
+
+![Achados do Claude no relatório fictício](evidencias/achados.png)
 
 ## Limites
 
-- Foi uma única execução, com um texto curto e problemas evidentes. O resultado não garante o mesmo desempenho em relatórios longos ou com contradições sutis.
+- A IA pode deixar passar problemas ou apontar algo que não é problema. Confira cada achado.
+- O resultado pode mudar de uma execução para outra. O exemplo é curto e tem problemas evidentes, então não garante o mesmo desempenho em textos longos.
 - A severidade é julgamento da IA e não foi validada.
-- Um achado fora do gabarito conta como erro, mesmo que seja um problema real não plantado.
+- Um texto novo não tem gabarito, então não há recall nem precisão.
+- Máximo de 60 mil caracteres, 5 MB e 100 páginas (PDF). PDFs escaneados não são lidos. Em DOCX, cabeçalhos, rodapés e notas ficam de fora.
 
 ## Dados
 
-Dados fictícios/públicos: o relatório, o programa e o município são inventados.
+Dados fictícios/públicos: o relatório, o programa e o município do exemplo são inventados.
 
-## Abrir o app
+## Rodar no seu computador
+
+Copie `.env.example` para `.env` e preencha `ANTHROPIC_API_KEY` e `APP_PASSWORD` (a senha que você escolher).
 
 ```
 pip install -r requirements.txt
 streamlit run streamlit_app.py
 ```
 
-## Gerar de novo (opcional, usa a API e tem custo)
-
-Copie `.env.example` para `.env`, preencha `ANTHROPIC_API_KEY` e rode:
+Para rodar o script original:
 
 ```
-pip install anthropic==2.25.0 playwright==1.66.1 python-dotenv==1.2.4
+pip install playwright==1.66.1
 playwright install chromium
 python verificar.py
 ```
+
+## Publicar no Streamlit Community Cloud
+
+Cadastre `ANTHROPIC_API_KEY` e `APP_PASSWORD` nos Secrets do app, nunca no repositório.

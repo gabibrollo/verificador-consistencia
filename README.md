@@ -10,8 +10,8 @@ A IA interpreta e o código mede:
 
 1. `verificar.py` envia um relatório fictício ao Claude, que devolve os achados em JSON: tipo, dois trechos, explicação e severidade.
 2. O código compara os achados com 5 problemas plantados de propósito, que não são informados ao Claude, e calcula recall e precisão.
-3. O resultado vira um HTML e um PNG, salvo em `evidencias/`.
-4. `streamlit_app.py` só exibe esse PNG. Não chama a API, não precisa de chave e não gera custo de IA.
+3. O resultado é salvo em `resultado.json` e em um PNG, na pasta `evidencias/`.
+4. `streamlit_app.py` carrega o JSON e permite filtrar por tipo e severidade, reordenar e abrir cada achado com os dois trechos destacados no relatório. Não chama a API, não precisa de chave e não gera custo de IA.
 
 Na execução publicada, o Claude encontrou os 5 problemas plantados e não apontou nenhum falso (recall 5/5, precisão 5/5).
 
@@ -25,7 +25,7 @@ Na execução publicada, o Claude encontrou os 5 problemas plantados e não apon
 
 Dados fictícios/públicos: o relatório, o programa e o município são inventados.
 
-## Ver o resultado
+## Abrir o app
 
 ```
 pip install -r requirements.txt

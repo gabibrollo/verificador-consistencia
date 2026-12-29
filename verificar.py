@@ -4,6 +4,7 @@ Claude analisa o texto e devolve JSON; este código só valida, imprime e desenh
 """
 
 import html
+import json
 import os
 import sys
 from pathlib import Path
@@ -49,15 +50,21 @@ Recomenda-se não abrir unidades em novos bairros em 2025, mantendo apenas as ex
 #   C3 conflito: ampliar x não ampliar para novos bairros (seções 5 e 6)
 # "ancoras" são pedaços do TEXTO que identificam cada lado do problema.
 PLANTADOS = [
-    {"id": "R1", "tipo": "redundância", "ancoras": ("livros doados", "doações da população")},
-    {"id": "R2", "tipo": "redundância", "ancoras": ("voluntários treinados", "receberam capacitação")},
-    {"id": "C1", "tipo": "conflito", "ancoras": ("12.400", "9.800")},
-    {"id": "C2", "tipo": "conflito", "ancoras": ("4 de março", "17 de junho")},
-    {"id": "C3", "tipo": "conflito", "ancoras": ("ampliar o programa", "não abrir unidades")},
+    {"id": "R1", "tipo": "redundância", "descricao": "O acervo vem de doações dos moradores",
+     "ancoras": ("livros doados", "doações da população")},
+    {"id": "R2", "tipo": "redundância", "descricao": "Os voluntários são treinados pela prefeitura",
+     "ancoras": ("voluntários treinados", "receberam capacitação")},
+    {"id": "C1", "tipo": "conflito", "descricao": "Visitantes no primeiro ano: 12.400 ou 9.800",
+     "ancoras": ("12.400", "9.800")},
+    {"id": "C2", "tipo": "conflito", "descricao": "Início em 4 de março ou em 17 de junho",
+     "ancoras": ("4 de março", "17 de junho")},
+    {"id": "C3", "tipo": "conflito", "descricao": "Ampliar ou não para novos bairros",
+     "ancoras": ("ampliar o programa", "não abrir unidades")},
 ]
 
 MODELO = "claude-opus-5-6"
 PASTA = Path(__file__).resolve().parent
+ARQ_JSON = PASTA / "resultado.json"
 ARQ_HTML = PASTA / "achados.html"
 ARQ_PNG = PASTA / "evidencias" / "achados.png"
 
@@ -154,6 +161,19 @@ def avaliar(achados):
         ],
         "recall": len(encontrados) / len(PLANTADOS),
         "precisao": len(corretos) / len(achados) if achados else None,
+    }
+
+
+def montar_resultado(achados, modelo):
+    """Pacote que o streamlit_app.py exibe; "plantado" é o id no gabarito ou None."""
+    return {
+        "modelo": modelo,
+        "texto": TEXTO,
+        "plantados": [{c: p[c] for c in ("id", "tipo", "descricao")} for p in PLANTADOS],
+        "achados": [
+            {**a, "plantado": next((p["id"] for p in PLANTADOS if corresponde(a, p)), None)}
+            for a in achados
+        ],
     }
 
 
@@ -258,6 +278,10 @@ def main():
     av = avaliar(achados)
     imprimir(achados, av)
 
+    ARQ_JSON.write_text(
+        json.dumps(montar_resultado(achados, modelo), ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
     ARQ_HTML.write_text(gerar_html(achados, av, modelo), encoding="utf-8")
     print(f"\nHTML: {ARQ_HTML}")
     # Apaga o PNG anterior: se a exportação falhar, não sobra evidência velha.

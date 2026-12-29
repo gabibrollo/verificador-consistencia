@@ -1,0 +1,73 @@
+{
+  "modelo": "claude-opus-5-6",
+  "texto": "RELATÓRIO ANUAL: PROGRAMA LEITURA NA PRAÇA\n\n1. Resumo executivo\nO Programa Leitura na Praça instalou bibliotecas comunitárias em espaços públicos do município fictício de Vila Aurora. O programa teve início em 4 de março de 2024. No primeiro ano, recebeu 12.400 visitantes. O acervo é formado principalmente por livros doados pelos moradores.\n\n2. Implantação\nO início do programa ocorreu em 17 de junho de 2024, com a abertura simultânea de todas as unidades. Cada unidade funciona de terça a domingo. O atendimento é feito por voluntários treinados pela prefeitura.\n\n3. Resultados\nO total de visitantes no primeiro ano foi de 9.800 pessoas. O público infantil foi o mais frequente. A maior parte dos livros disponíveis veio de doações da população local.\n\n4. Operação\nQuem atende o público são voluntários que receberam capacitação da prefeitura. A principal dificuldade relatada foi a falta de cobertura em dias de chuva.\n\n5. Recomendações\nRecomenda-se ampliar o programa para novos bairros em 2025.\n\n6. Conclusão\nRecomenda-se não abrir unidades em novos bairros em 2025, mantendo apenas as existentes.\n",
+  "plantados": [
+    {
+      "id": "R1",
+      "tipo": "redundância",
+      "descricao": "O acervo vem de doações dos moradores"
+    },
+    {
+      "id": "R2",
+      "tipo": "redundância",
+      "descricao": "Os voluntários são treinados pela prefeitura"
+    },
+    {
+      "id": "C1",
+      "tipo": "conflito",
+      "descricao": "Visitantes no primeiro ano: 12.400 ou 9.800"
+    },
+    {
+      "id": "C2",
+      "tipo": "conflito",
+      "descricao": "Início em 4 de março ou em 17 de junho"
+    },
+    {
+      "id": "C3",
+      "tipo": "conflito",
+      "descricao": "Ampliar ou não para novos bairros"
+    }
+  ],
+  "achados": [
+    {
+      "tipo": "conflito",
+      "trecho_1": "O programa teve início em 4 de março de 2024.",
+      "trecho_2": "O início do programa ocorreu em 17 de junho de 2024, com a abertura simultânea de todas as unidades.",
+      "explicacao": "Duas datas de início diferentes para o mesmo programa (4 de março e 17 de junho de 2024).",
+      "severidade": "média",
+      "plantado": "C2"
+    },
+    {
+      "tipo": "conflito",
+      "trecho_1": "No primeiro ano, recebeu 12.400 visitantes.",
+      "trecho_2": "O total de visitantes no primeiro ano foi de 9.800 pessoas.",
+      "explicacao": "Totais de visitantes incompatíveis para o mesmo período (12.400 e 9.800).",
+      "severidade": "alta",
+      "plantado": "C1"
+    },
+    {
+      "tipo": "conflito",
+      "trecho_1": "Recomenda-se ampliar o programa para novos bairros em 2025.",
+      "trecho_2": "Recomenda-se não abrir unidades em novos bairros em 2025, mantendo apenas as existentes.",
+      "explicacao": "Recomendações opostas sobre a expansão para novos bairros em 2025.",
+      "severidade": "alta",
+      "plantado": "C3"
+    },
+    {
+      "tipo": "redundância",
+      "trecho_1": "O acervo é formado principalmente por livros doados pelos moradores.",
+      "trecho_2": "A maior parte dos livros disponíveis veio de doações da população local.",
+      "explicacao": "Ambos dizem que o acervo vem sobretudo de doações dos moradores, sem informação nova.",
+      "severidade": "baixa",
+      "plantado": "R1"
+    },
+    {
+      "tipo": "redundância",
+      "trecho_1": "O atendimento é feito por voluntários treinados pela prefeitura.",
+      "trecho_2": "Quem atende o público são voluntários que receberam capacitação da prefeitura.",
+      "explicacao": "Ambos dizem que o atendimento é feito por voluntários capacitados pela prefeitura, sem informação nova.",
+      "severidade": "baixa",
+      "plantado": "R2"
+    }
+  ]
+}

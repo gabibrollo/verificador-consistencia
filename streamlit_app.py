@@ -1,11 +1,12 @@
 """App ao vivo do verificador de consistência: analisa o texto de quem usa.
 
-A chave e a senha vêm de st.secrets (ou do .env, no computador local).
+A chave vem de st.secrets (ou do .env, no computador local).
 """
 
-import hmac
 import html
 import re
+import threading
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import anthropic
@@ -17,6 +18,8 @@ import verificar
 
 PASTA = Path(__file__).parent
 MODELO = "claude-haiku-5-5"
+LIMITE_DIARIO = 100  # análises por dia, somando todos os usuários
+BRASILIA = timezone(timedelta(hours=-3))
 SEVERIDADES = ["alta", "média", "baixa"]
 CORES = {
     "alta": ("#fde2e1", "#8f1d18"),
@@ -149,6 +152,24 @@ def segredo(nome):
         return dotenv_values(PASTA / ".env").get(nome) or ""
 
 
+@st.cache_resource
+def contador():
+    """Compartilhado por todas as sessões; zera se o app reiniciar."""
+    return {"dia": None, "usos": 0, "trava": threading.Lock()}
+
+
+def reservar_analise():
+    """Conta mais uma análise hoje. Devolve False se o limite já foi atingido."""
+    uso, hoje = contador(), datetime.now(BRASILIA).date()
+    with uso["trava"]:
+        if uso["dia"] != hoje:
+            uso["dia"], uso["usos"] = hoje, 0
+        if uso["usos"] >= LIMITE_DIARIO:
+            return False
+        uso["usos"] += 1
+        return True
+
+
 def carregar_exemplo():
     st.session_state["texto"] = verificar.TEXTO
     st.session_state.pop("erro_arquivo", None)
@@ -261,6 +282,7 @@ with st.expander("Como funciona"):
 - O resultado pode mudar de uma execução para outra. O exemplo é curto e tem problemas evidentes, então não garante o mesmo desempenho em textos longos.
 - A severidade é julgamento da IA e não foi validada.
 - O limite é de {leitor.MAX_CARACTERES // 1000} mil caracteres. PDFs escaneados não são lidos.
+- O app faz até {LIMITE_DIARIO} análises por dia, somando todos os usuários.
 
 **Dados fictícios/públicos:** o relatório, o programa e o município do exemplo são inventados.
 """
@@ -283,21 +305,16 @@ texto = st.text_area(
     placeholder="Cole aqui o texto do documento",
 )
 
-chave_api, senha_certa = segredo("ANTHROPIC_API_KEY"), segredo("APP_PASSWORD")
-senha = st.text_input("Senha de acesso", type="password", autocomplete="off")
-# Sem senha configurada, o app fica bloqueado.
-liberado = bool(chave_api and senha_certa) and hmac.compare_digest(
-    senha.encode(), senha_certa.encode()
-)
-if not (chave_api and senha_certa):
-    st.error("Faltam ANTHROPIC_API_KEY ou APP_PASSWORD na configuração do app.")
-elif senha and not liberado:
-    st.error("Senha incorreta.")
+chave_api = segredo("ANTHROPIC_API_KEY")
+if not chave_api:
+    st.error("Falta ANTHROPIC_API_KEY na configuração do app.")
 
-if st.button("Analisar", type="primary", disabled=not liberado) and liberado:
+if st.button("Analisar", type="primary", disabled=not chave_api):
     st.session_state.pop("resultado", None)
     if not texto.strip():
         st.error("Escreva um texto, suba um arquivo ou carregue o exemplo.")
+    elif not reservar_analise():
+        st.error("O app atingiu o limite de análises de hoje. Volte amanhã.")
     else:
         with st.spinner("Analisando o texto"):
             resultado, erro = executar(texto, chave_api)

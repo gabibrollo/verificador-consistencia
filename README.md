@@ -5,8 +5,7 @@ Prova de conceito que usa o Claude para encontrar, em um texto, trechos **redund
 ## Como testar com o seu texto
 
 1. Abra o app e cole um texto, suba um arquivo (TXT, DOCX ou PDF com texto) ou clique em **Carregar exemplo**.
-2. Digite a senha de acesso, fornecida por quem administra o app. Sem ela, a análise não roda.
-3. Clique em **Analisar**. Filtre os achados e escolha um para ver os dois trechos destacados no texto.
+2. Clique em **Analisar**. Filtre os achados e escolha um para ver os dois trechos destacados no texto.
 
 Não use textos confidenciais ou com dados pessoais: o conteúdo passa pelo servidor do app e é enviado à Anthropic.
 
@@ -38,7 +37,7 @@ Dados fictícios/públicos: o relatório, o programa e o município do exemplo s
 
 ## Rodar no seu computador
 
-Copie `.env.example` para `.env` e preencha `ANTHROPIC_API_KEY` e `APP_PASSWORD` (a senha que você escolher).
+Copie `.env.example` para `.env` e preencha `ANTHROPIC_API_KEY`.
 
 ```
 pip install -r requirements.txt
@@ -55,4 +54,4 @@ python verificar.py
 
 ## Publicar no Streamlit Community Cloud
 
-Cadastre `ANTHROPIC_API_KEY` e `APP_PASSWORD` nos Secrets do app, nunca no repositório.
+Cadastre `ANTHROPIC_API_KEY` nos Secrets do app, nunca no repositório. O app não tem senha: quem tiver o link pode rodar análises na conta dona da chave. Ele para em 100 análises por dia, somando todos os usuários (`LIMITE_DIARIO` em `streamlit_app.py`), mas a contagem zera se o app reiniciar. Por isso, defina também um limite de gasto no Console da Anthropic.

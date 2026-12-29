@@ -18,7 +18,7 @@ import verificar
 
 PASTA = Path(__file__).parent
 MODELO = "claude-haiku-5-5"
-LIMITE_DIARIO = 100  # análises por dia, somando todos os usuários
+LIMITE_DIARIO = 3  # análises por dia, somando todos os usuários
 BRASILIA = timezone(timedelta(hours=-3))
 SEVERIDADES = ["alta", "média", "baixa"]
 CORES = {

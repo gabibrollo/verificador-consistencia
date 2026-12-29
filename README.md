@@ -54,4 +54,4 @@ python verificar.py
 
 ## Publicar no Streamlit Community Cloud
 
-Cadastre `ANTHROPIC_API_KEY` nos Secrets do app, nunca no repositório. O app não tem senha: quem tiver o link pode rodar análises na conta dona da chave. Ele para em 100 análises por dia, somando todos os usuários (`LIMITE_DIARIO` em `streamlit_app.py`), mas a contagem zera se o app reiniciar. Por isso, defina também um limite de gasto no Console da Anthropic.
+Cadastre `ANTHROPIC_API_KEY` nos Secrets do app, nunca no repositório. O app não tem senha: quem tiver o link pode rodar análises na conta dona da chave. Ele para em 3 análises por dia, somando todos os usuários (`LIMITE_DIARIO` em `streamlit_app.py`), mas a contagem zera se o app reiniciar. Por isso, defina também um limite de gasto no Console da Anthropic.
